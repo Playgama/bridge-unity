@@ -148,6 +148,19 @@ namespace Playgama.Modules.Multiplayer
             }
         }
 
+        // The platform can build a link to the current room, see GetInviteLink().
+        public bool isInviteLinkSupported
+        {
+            get
+            {
+#if !UNITY_EDITOR
+                return PlaygamaBridgeIsMultiplayerInviteLinkSupported() == "true";
+#else
+                return false;
+#endif
+            }
+        }
+
         // Room code from the invite link the game was opened with: pass it to JoinRoom().
         public string launchRoomId
         {
@@ -205,6 +218,9 @@ namespace Playgama.Modules.Multiplayer
         private static extern string PlaygamaBridgeIsMultiplayerInviteSupported();
 
         [DllImport("__Internal")]
+        private static extern string PlaygamaBridgeIsMultiplayerInviteLinkSupported();
+
+        [DllImport("__Internal")]
         private static extern string PlaygamaBridgeMultiplayerLaunchRoomId();
 
         [DllImport("__Internal")]
@@ -235,6 +251,9 @@ namespace Playgama.Modules.Multiplayer
         private static extern void PlaygamaBridgeMultiplayerInviteToRoom(string options);
 
         [DllImport("__Internal")]
+        private static extern void PlaygamaBridgeMultiplayerGetInviteLink();
+
+        [DllImport("__Internal")]
         private static extern void PlaygamaBridgeMultiplayerLeaveRoom();
 
         [DllImport("__Internal")]
@@ -262,6 +281,7 @@ namespace Playgama.Modules.Multiplayer
         private Action<bool, List<MultiplayerRoomInfo>> _getRoomsCallback;
         private Action<bool, List<string>> _getRegionsCallback;
         private Action<bool> _inviteToRoomCallback;
+        private Action<bool, string> _getInviteLinkCallback;
 
 #if !UNITY_EDITOR
         private MultiplayerSnapshot _snapshot;
@@ -392,6 +412,20 @@ namespace Playgama.Modules.Multiplayer
             PlaygamaBridgeMultiplayerInviteToRoom(options.ToJson());
 #else
             OnMultiplayerInviteToRoomCompletedFailed();
+#endif
+        }
+
+        // Link to the current room for the game to share in any way: whoever opens it
+        // starts the game with the room code in launchRoomId.
+        public void GetInviteLink(Action<bool, string> onComplete = null)
+        {
+            _getInviteLinkCallback = onComplete;
+            lastError = null;
+
+#if !UNITY_EDITOR
+            PlaygamaBridgeMultiplayerGetInviteLink();
+#else
+            OnMultiplayerGetInviteLinkCompletedFailed();
 #endif
         }
 
@@ -608,6 +642,19 @@ namespace Playgama.Modules.Multiplayer
             lastError = NullIfEmpty(error);
             _inviteToRoomCallback?.Invoke(false);
             _inviteToRoomCallback = null;
+        }
+
+        private void OnMultiplayerGetInviteLinkCompletedSuccess(string result)
+        {
+            _getInviteLinkCallback?.Invoke(true, result);
+            _getInviteLinkCallback = null;
+        }
+
+        private void OnMultiplayerGetInviteLinkCompletedFailed(string error = null)
+        {
+            lastError = NullIfEmpty(error);
+            _getInviteLinkCallback?.Invoke(false, null);
+            _getInviteLinkCallback = null;
         }
 
         private void ResetSnapshot()

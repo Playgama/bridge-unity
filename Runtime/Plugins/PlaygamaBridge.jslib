@@ -576,6 +576,14 @@ mergeInto(LibraryManager.library, {
         return buffer
     },
 
+    PlaygamaBridgeIsMultiplayerInviteLinkSupported: function() {
+        var isInviteLinkSupported = window.getIsMultiplayerInviteLinkSupported()
+        var bufferSize = lengthBytesUTF8(isInviteLinkSupported) + 1
+        var buffer = _malloc(bufferSize)
+        stringToUTF8(isInviteLinkSupported, buffer, bufferSize)
+        return buffer
+    },
+
     PlaygamaBridgeMultiplayerLaunchRoomId: function() {
         var launchRoomId = window.getMultiplayerLaunchRoomId()
         var bufferSize = lengthBytesUTF8(launchRoomId) + 1
@@ -626,6 +634,10 @@ mergeInto(LibraryManager.library, {
 
     PlaygamaBridgeMultiplayerInviteToRoom: function(options) {
         window.multiplayerInviteToRoom(UTF8ToString(options))
+    },
+
+    PlaygamaBridgeMultiplayerGetInviteLink: function() {
+        window.multiplayerGetInviteLink()
     },
 
     PlaygamaBridgeMultiplayerLeaveRoom: function() {

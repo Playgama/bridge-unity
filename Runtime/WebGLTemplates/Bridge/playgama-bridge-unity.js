@@ -1051,6 +1051,10 @@ window.getIsMultiplayerInviteSupported = function() {
     return bridge.multiplayer.isInviteSupported.toString()
 }
 
+window.getIsMultiplayerInviteLinkSupported = function() {
+    return bridge.multiplayer.isInviteLinkSupported.toString()
+}
+
 window.getMultiplayerLaunchRoomId = function() {
     return bridge.multiplayer.launchRoomId || ''
 }
@@ -1134,6 +1138,16 @@ window.multiplayerInviteToRoom = function(options) {
         })
         .catch(error => {
             sendMessageToUnity('OnMultiplayerInviteToRoomCompletedFailed', getMultiplayerErrorCode(error))
+        })
+}
+
+window.multiplayerGetInviteLink = function() {
+    bridge.multiplayer.getInviteLink()
+        .then(link => {
+            sendMessageToUnity('OnMultiplayerGetInviteLinkCompletedSuccess', link)
+        })
+        .catch(error => {
+            sendMessageToUnity('OnMultiplayerGetInviteLinkCompletedFailed', getMultiplayerErrorCode(error))
         })
 }
 
