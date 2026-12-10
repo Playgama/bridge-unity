@@ -121,6 +121,14 @@ mergeInto(LibraryManager.library, {
         return buffer
     },
 
+    PlaygamaBridgeIsPlayerEditProfileSupported: function() {
+        var isPlayerEditProfileSupported = window.getIsPlayerEditProfileSupported()
+        var bufferSize = lengthBytesUTF8(isPlayerEditProfileSupported) + 1
+        var buffer = _malloc(bufferSize)
+        stringToUTF8(isPlayerEditProfileSupported, buffer, bufferSize)
+        return buffer
+    },
+
     PlaygamaBridgeIsPlayerGuest: function() {
         var isPlayerGuest = window.getIsPlayerGuest()
         var bufferSize = lengthBytesUTF8(isPlayerGuest) + 1
@@ -163,6 +171,10 @@ mergeInto(LibraryManager.library, {
 
     PlaygamaBridgeAuthorizePlayer: function(options) {
         window.authorizePlayer(UTF8ToString(options))
+    },
+
+    PlaygamaBridgeEditPlayerProfile: function() {
+        window.editPlayerProfile()
     },
 
 

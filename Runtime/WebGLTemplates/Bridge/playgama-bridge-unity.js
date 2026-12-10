@@ -316,6 +316,10 @@ window.getIsPlayerAuthorized = function() {
     return bridge.player.isAuthorized.toString()
 }
 
+window.getIsPlayerEditProfileSupported = function() {
+    return bridge.player.isEditProfileSupported.toString()
+}
+
 window.getIsPlayerGuest = function() {
     return bridge.player.isGuest.toString()
 }
@@ -363,6 +367,16 @@ window.authorizePlayer = function(options) {
         })
         .catch(error => {
             sendMessageToUnity('OnAuthorizeCompleted', 'false')
+        })
+}
+
+window.editPlayerProfile = function() {
+    bridge.player.editProfile()
+        .then(() => {
+            sendMessageToUnity('OnEditProfileCompleted', 'true')
+        })
+        .catch(error => {
+            sendMessageToUnity('OnEditProfileCompleted', 'false')
         })
 }
 

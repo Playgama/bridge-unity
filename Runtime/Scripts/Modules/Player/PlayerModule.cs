@@ -25,6 +25,18 @@ namespace Playgama.Modules.Player
             }
         }
 
+        public bool isEditProfileSupported
+        {
+            get
+            {
+#if !UNITY_EDITOR
+                return PlaygamaBridgeIsPlayerEditProfileSupported() == "true";
+#else
+                return true;
+#endif
+            }
+        }
+
         public bool isAuthorized
         {
             get
@@ -140,6 +152,9 @@ namespace Playgama.Modules.Player
         private static extern string PlaygamaBridgeIsPlayerAuthorized();
 
         [DllImport("__Internal")]
+        private static extern string PlaygamaBridgeIsPlayerEditProfileSupported();
+
+        [DllImport("__Internal")]
         private static extern string PlaygamaBridgeIsPlayerGuest();
 
         [DllImport("__Internal")]
@@ -156,6 +171,9 @@ namespace Playgama.Modules.Player
 
         [DllImport("__Internal")]
         private static extern void PlaygamaBridgeAuthorizePlayer(string options);
+
+        [DllImport("__Internal")]
+        private static extern void PlaygamaBridgeEditPlayerProfile();
 #endif
 
 #if UNITY_EDITOR
@@ -164,6 +182,7 @@ namespace Playgama.Modules.Player
 		private string _name = "Player 12345";
 #endif
         private Action<bool> _authorizationCallback;
+        private Action<bool> _editProfileCallback;
 
 
         public void Authorize(Dictionary<string, object> options = null, Action<bool> onComplete = null)
@@ -187,6 +206,20 @@ namespace Playgama.Modules.Player
 #endif
         }
 
+        // Opens the platform profile editor; on success name and photos hold the saved values.
+        public void EditProfile(Action<bool> onComplete = null)
+        {
+            _editProfileCallback = onComplete;
+
+#if !UNITY_EDITOR
+            PlaygamaBridgeEditPlayerProfile();
+#else
+            DebugWindow.ShowSimple("Edit Profile",
+                () => OnEditProfileCompleted("true"),
+                () => OnEditProfileCompleted("false"));
+#endif
+        }
+
 
         // Called from JS
         private void OnAuthorizeCompleted(string result)
@@ -194,6 +227,14 @@ namespace Playgama.Modules.Player
             var isSuccess = result == "true";
             _authorizationCallback?.Invoke(isSuccess);
             _authorizationCallback = null;
+        }
+
+        // Called from JS
+        private void OnEditProfileCompleted(string result)
+        {
+            var isSuccess = result == "true";
+            _editProfileCallback?.Invoke(isSuccess);
+            _editProfileCallback = null;
         }
     }
 }
