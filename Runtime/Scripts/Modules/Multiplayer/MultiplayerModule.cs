@@ -322,8 +322,8 @@ namespace Playgama.Modules.Multiplayer
 
         // Options: maxPlayers, isVisible (false by default: joined by code only), isOpen,
         // filter (lets quick match and filtered room lists find a visible room), properties,
-        // playerName, playerProperties, syncState (true, or a dictionary with updatesPerSecond
-        // from 1 to 10, 10 by default: see SetSyncState()). The callback receives the room id.
+        // playerProperties, syncState (true, or a dictionary with updatesPerSecond from 1 to 10,
+        // 10 by default: see SetSyncState()). The callback receives the room id.
         public void CreateRoom(Dictionary<string, object> options = null, Action<bool, string> onComplete = null)
         {
             _createRoomCallback = onComplete;
@@ -336,7 +336,7 @@ namespace Playgama.Modules.Multiplayer
 #endif
         }
 
-        // Options: playerName, playerProperties, syncState (see CreateRoom()).
+        // Options: playerProperties, syncState (see CreateRoom()).
         public void JoinRoom(string roomId, Dictionary<string, object> options = null, Action<bool> onComplete = null)
         {
             _joinRoomCallback = onComplete;
@@ -350,8 +350,7 @@ namespace Playgama.Modules.Multiplayer
         }
 
         // Quick match: enters a visible room with the same maxPlayers and filter or creates one.
-        // Options: maxPlayers, filter, properties, playerName, playerProperties,
-        // syncState (see CreateRoom()). The callback receives the room id.
+        // Options: maxPlayers, filter, properties, playerProperties, syncState (see CreateRoom()). The callback receives the room id.
         public void JoinOrCreateRoom(Dictionary<string, object> options = null, Action<bool, string> onComplete = null)
         {
             _joinOrCreateRoomCallback = onComplete;
