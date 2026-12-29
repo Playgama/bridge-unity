@@ -5,10 +5,26 @@
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
         <title>{{{ PRODUCT_NAME }}}</title>
         <link rel="preconnect" href="https://bridge.playgama.com">
-        <link rel="preload" href="Build/{{{ CODE_FILENAME }}}" as="fetch" type="application/wasm" crossorigin>
+        <script>
+            // Safari and every browser on iOS (all of them run WebKit) do not hand a preload as="fetch" that is
+            // still downloading to the fetch() of the Unity loader: they download .wasm and .data a second time.
+            // Unity asks for them after Bridge initializes, long before a preload of several megabytes ends,
+            // so only the other browsers get these preloads.
+            if (navigator.vendor !== 'Apple Computer, Inc.') {
+                const files = ['Build/{{{ CODE_FILENAME }}}']
 #if typeof PROGRESSIVE_ASSET_LOADING === 'undefined' || !PROGRESSIVE_ASSET_LOADING
-        <link rel="preload" href="Build/{{{ DATA_FILENAME }}}" as="fetch" crossorigin>
+                files.push('Build/{{{ DATA_FILENAME }}}')
 #endif
+                for (const href of files) {
+                    const link = document.createElement('link')
+                    link.rel = 'preload'
+                    link.as = 'fetch'
+                    link.crossOrigin = 'anonymous'
+                    link.href = href
+                    document.head.appendChild(link)
+                }
+            }
+        </script>
         <link rel="preload" href="Build/{{{ FRAMEWORK_FILENAME }}}" as="script">
         <style>
             html, body {
